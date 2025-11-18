@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>happy birthday Rakhi (my cutie.. saali ji) — Surprise</title>
+
+<!-- Fonts: Merriweather for headings, Patrick Hand for diary handwriting -->
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,700;1,700&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+<style>
+/* ========================================================================
+   Enhanced Surprise Page - Updated per your request
+   - Memories now include: photo.jpg, photo1.jpg, memory3.jpg, memory4.jpg
+   - Celebrate starts music (music.mp3) and immediately shows cake
+   - Last "enjoy your cake" page (cake-serve) displays 6 large cake pieces
+   - Notes are now square, vintage diary style and handwritten (bold-italic)
+     in a light green-sky-blue color
+   - Fixed notes navigation/typing bug (no stray "special note" when navigating)
+   - All pages have no heavy white boxes; floating emojis everywhere
+   - Robust single delegated event handler and better animations/effects
+   ======================================================================== */
+
+/* ---------- Root variables ---------- */
+:root{
+  --bg-a:#ffeef6;
+  --bg-b:#ffddec;
+  --accent:#ff4d8f;
+  --muted:#46303b;
+  --paper:#f6ecd1;
+  --paper-dark:#e7d8b0;
+  --note-color: #2ec4b6; /* light green - sky blue */
+  --burnt:#3b1e18;
+  --shadow: rgba(20,8,16,0.14);
+  --glass: rgba(255,255,255,0.04);
+  --max-width: 1180px;
+  --ease: cubic-bezier(.2,.9,.2,1);
+  --title-font: 'Merriweather', serif;
+  --hand-font: 'Patrick Hand', cursive;
+  --ui-font: 'Roboto', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+/* ---------- Base ---------- */
+html,body{
+  height:100%;
+  margin:0;
+  font-family:var(--ui-font);
+  background: linear-gradient(140deg,var(--bg-a),var(--bg-b));
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  color:var(--muted);
+  overflow:hidden;
+  font-size:18px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none !important; transition:none !important; }
+}
+
+/* ---------- layout ---------- */
+.stage{
+  position:relative;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px;
+  box-sizing:border-box;
+  z-index:4;
+  max-width:var(--max-width);
+  margin:0 auto;
+}
+
+/* pages overlay (no heavy box) */
+.page{
+  position:absolute;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  box-sizing:border-box;
+  z-index:6;
+  opacity:0;
+  transform: translateY(10px) scale(.995);
+  transition: opacity .46s var(--ease), transform .46s var(--ease);
+}
+.page.active{ display:flex; opacity:1; transform: translateY(0) scale(1); }
+
+/* translucent panel (not a heavy white box) */
+.panel{
+  width:min(var(--max-width),96%);
+  max-width:1000px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+  padding:12px;
+  box-sizing:border-box;
+  border-radius:12px;
+  backdrop-filter: blur(6px) saturate(120%);
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.02));
+  box-shadow: 0 24px 60px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.02);
+}
+
+/* ---------- Titles & text ---------- */
+.title{
+  font-family: var(--title-font);
+  font-weight:700;
+  font-style:italic;
+  font-size:2.1rem;
+  color:var(--accent);
+  text-align:center;
+  text-shadow: 0 8px 26px rgba(255,77,140,0.12);
+}
+.subtitle{
+  font-family: var(--title-font);
+  font-weight:700;
+  font-style:italic;
+  color:var(--muted);
+  font-size:1.02rem;
+  text-align:center;
+  max-width:86%;
+}
+.content-line{
+  font-family: var(--title-font);
+  font-weight:700;
+  font-style:italic;
+  color:var(--muted);
+  font-size:1.02rem;
+  text-align:center;
+}
+
+/* ---------- Controls ---------- */
+.controls{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.btn{
+  font-family: var(--title-font);
+  font-weight:700;
+  font-style:italic;
+  background: linear-gradient(45deg,#ff9fc2,#ff5da1);
+  color:white;
+  border:none;
+  padding:10px 18px;
+  border-radius:28px;
+  cursor:pointer;
+  font-size:1rem;
+  box-shadow: 0 12px 34px rgba(255,70,140,0.12);
+  transition: transform .12s ease, box-shadow .12s ease, opacity .12s;
+}
+.btn.small{ padding:8px 12px; border-radius:14px; font-size:.94rem; }
+.btn:active{ transform:translateY(2px); }
+.btn.ghost{ background:transparent; color:var(--accent); box-shadow:none; border:2px solid rgba(255,77,140,0.08) }
+
+/* ---------- Floating emojis and hearts ---------- */
+.floating{ position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+.floating .emoji{
+  position:absolute; will-change:transform,opacity; user-select:none; opacity:.95; animation:floatUp linear infinite;
+  text-shadow: 0 4px 10px rgba(0,0,0,0.06);
+}
+@keyframes floatUp{
+  0%{ transform:translateY(120vh) scale(.92) rotate(0deg); opacity:0; }
+  16%{ opacity:1; }
+  100%{ transform:translateY(-40vh) scale(1.06) rotate(360deg); opacity:0.55; }
+}
+
+.bg-hearts{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+.bg-heart{
+  position:absolute; font-size:120px; opacity:0.06; filter:blur(.6px); will-change:transform,opacity; user-select:none; mix-blend-mode:screen;
+}
+
+/* ---------- Confetti canvas ---------- */
+#fxCanvas{ position:fixed; left:0; top:0; right:0; bottom:0; width:100%; height:100%; z-index:8; pointer-events:none; }
+
+/* ---------- Diary (square, single-sided, realistic) ---------- */
+.diary-square{
+  width:420px;
+  height:420px;           /* square */
+  max-width:92vw;
+  max-height:92vw;
+  background: linear-gradient(180deg,var(--paper),var(--paper-dark));
+  border-radius:10px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.6);
+  padding:20px; padding-left:64px; box-sizing:border-box; position:relative; overflow:auto;
+  transform-origin:center center;
+  transition: transform .6s var(--ease), box-shadow .6s var(--ease), opacity .5s var(--ease);
+}
+.diary-square:focus{ outline:3px solid rgba(46,196,182,0.12) }
+
+/* spine and burnt edge */
+.diary-square::before{
+  content:''; position:absolute; left:8px; top:12px; bottom:12px; width:46px; border-radius:6px;
+  background: linear-gradient(180deg,#d2b48c,#caa876); box-shadow: inset 0 2px 6px rgba(0,0,0,0.06); z-index:1;
+}
+.diary-square::after{
+  content:''; position:absolute; right:-18px; top:0; bottom:0; width:86px; pointer-events:none;
+  background:
+    radial-gradient(40px 40px at 20% 8%, rgba(59,30,20,0.95) 0%, rgba(59,30,20,0.85) 6%, rgba(0,0,0,0.0) 12%),
+    radial-gradient(36px 36px at 40% 28%, rgba(59,30,20,0.85) 0%, rgba(59,30,20,0.6) 8%, rgba(0,0,0,0) 14%),
+    linear-gradient(90deg, rgba(0,0,0,0.06), rgba(0,0,0,0.02));
+  transform:skewX(-6deg); filter:contrast(.95) brightness(.98); mix-blend-mode:multiply;
+}
+
+/* diary lines area and handwriting style */
+.diary-lines{ position:relative; width:100%; height:100%; overflow:auto; padding-right:10px; z-index:2; }
+.diary-lines p{
+  margin:0 0 12px 0; color:var(--note-color); font-family:var(--hand-font), var(--title-font); font-weight:700; font-style:italic;
+  font-size:1rem; line-height:1.6;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.02);
+}
+.diary-meta{ font-size:.86rem; color:rgba(40,28,24,0.6); margin-bottom:8px; font-family:var(--title-font) }
+
+/* ---------- Quiz / Options ---------- */
+.quiz-panel{ width:min(840px,92%); max-width:840px; display:flex; flex-direction:column; gap:10px; align-items:center; padding:12px; }
+.quiz-q{ font-family:var(--title-font); font-weight:800; font-style:italic; color:#21040b; font-size:1.06rem; text-align:center }
+.options{ display:flex; flex-direction:column; gap:10px; width:100%; align-items:center; }
+.option{ width:100%; max-width:640px; background:linear-gradient(180deg,#fff9fb,#fff1f6); border-radius:12px; padding:12px 16px; cursor:pointer;
+  font-family:var(--title-font); font-weight:700; font-style:italic; color:#5a2f3b; box-shadow: 0 8px 22px rgba(0,0,0,0.06); transition: transform .16s var(--ease), box-shadow .16s var(--ease), background .18s var(--ease), opacity .18s; }
+.option:active{ transform:translateY(2px); }
+.option.selected{ background:linear-gradient(180deg,#ffdfe9,#ffd1e8); box-shadow:0 20px 44px rgba(255,80,140,0.12); transform:scale(1.01) }
+.option.click-effect{ animation: pop .36s cubic-bezier(.2,.9,.2,1); }
+@keyframes pop{ 0%{ transform:scale(1) } 40%{ transform:scale(1.06) } 100%{ transform:scale(1) } }
+
+/* ---------- Final cakes ---------- */
+.cake-row{ display:flex; gap:18px; align-items:center; justify-content:center; flex-wrap:wrap; }
+.cake-piece{ font-size:84px; filter: drop-shadow(0 18px 30px rgba(0,0,0,0.12)); transform-origin:center; transition: transform .6s var(--ease) }
+
+/* ---------- Responsive ---------- */
+@media (max-width:860px){
+  .title{ font-size:1.6rem }
+  .diary-square{ height:360px; padding-left:56px }
+}
+@media (max-width:520px){
+  .title{ font-size:1.28rem }
+  .diary-square{ height:56vh; padding:14px; padding-left:56px }
+  .option{ padding:10px 12px }
+  .cake-piece{ font-size:68px }
+}
+
+/* ---------- Focus visuals ---------- */
+button:focus, .option:focus, .diary-square:focus{ outline: 3px solid rgba(46,196,182,0.12); outline-offset:4px; box-shadow:0 12px 32px rgba(46,196,182,0.06) }
+
+/* end CSS */
+</style>
+</head>
+<body>
+
+<!-- Background layers -->
+<div class="bg-hearts" id="bgHearts" aria-hidden="true"></div>
+<div class="floating" id="floatingLayer" aria-hidden="true"></div>
+
+<!-- Confetti/FX canvas appended by script -->
+<!-- Main stage -->
+<div class="stage" role="main" aria-live="polite" aria-atomic="true">
+
+  <!-- Landing -->
+  <section id="page-landing" class="page active" aria-label="Landing">
+    <div class="panel" role="region" aria-label="Landing panel">
+      <div class="title">happy birthday Rakhi (my cutie.. saali ji)</div>
+      <div class="subtitle">Your day, your smile — everything sparkles more because of you.</div>
+      <div class="content-line">Click Celebrate to open your surprise 🎊</div>
+
+      <div class="controls">
+        <button id="celebrateBtn" class="btn" aria-label="Celebrate">Celebrate 🎊</button>
+        <button id="musicControl" class="btn small" aria-hidden="true" style="display:none">Pause Music ⏸</button>
+      </div>
+
+      <div style="margin-top:8px;font-family:var(--title-font);font-weight:700;font-style:italic;color:var(--muted)">
+        a small surprise from your jiju 💕
+      </div>
+    </div>
+  </section>
+
+  <!-- Cake -->
+  <section id="page-cake" class="page" aria-label="Cake">
+    <div class="panel" role="region" aria-label="Cake panel">
+      <div class="title">Cake Time 🎂</div>
+      <div class="content-line" style="font-size:1.04rem">Make a wish and cut the cake! (Click Cut Cake)</div>
+      <div style="display:flex;gap:12px;align-items:center;justify-content:center;margin-top:8px">
+        <div id="cakeEmoji" class="cake-emoji" aria-hidden="true" style="font-size:92px">🎂</div>
+      </div>
+      <div class="controls"><button id="cutCakeBtn" class="btn">Cut Cake 🍰</button></div>
+      <div style="height:6px"></div>
+      <div class="muted">After cutting you'll see memories → notes → quiz</div>
+    </div>
+  </section>
+
+  <!-- Memory / Note / Quiz pages are created dynamically by JavaScript -->
+  <!-- Transition page -->
+  <section id="page-transition" class="page" aria-label="Transition">
+    <div class="panel" role="region" aria-label="Transition panel" style="align-items:center">
+      <div class="title">A little look back</div>
+      <div class="transition-paper" role="article" aria-label="Age paper" style="width:min(820px,88%);max-width:820px;height:320px;border-radius:10px;background:linear-gradient(135deg,#ffe0f0,#fff2cc);padding:20px;box-sizing:border-box;position:relative;">
+        <div class="age" id="ageBox" style="font-family:var(--title-font);font-weight:700;font-style:italic;font-size:1.04rem;color:#2b0f16;text-align:center;">
+          Since 20 Nov 2009 06:00 AM IST — calculating...
+        </div>
+      </div>
+      <div class="controls" style="margin-top:10px">
+        <button id="toQuizBtn" class="btn">Play Quiz 🎲</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final -->
+  <section id="page-final" class="page" aria-label="Final">
+    <div class="panel">
+      <div class="title">You are the brightest star — keep shining, Rakhi ✨</div>
+      <div style="height:6px"></div>
+      <div class="cake-row" id="finalCakes" aria-hidden="true">
+        <div class="cake-piece">🍰</div>
+        <div class="cake-piece">🍰</div>
+        <div class="cake-piece">🍰</div>
+        <div class="cake-piece">🍰</div>
+        <div class="cake-piece">🍰</div>
+        <div class="cake-piece">🍰</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cake Serve: show six cake pieces and message (user requested last page change) -->
+  <section id="page-cakeserve" class="page" aria-label="Cake Serve">
+    <div class="panel">
+      <div class="title">Time to serve the cake 🍰</div>
+      <div style="font-family:var(--title-font);font-weight:700;font-style:italic;color:#7a0930;margin-top:6px">Enjoy your cake with your family and loved ones</div>
+      <div style="height:12px"></div>
+      <div class="cake-row" style="margin-bottom:12px">
+        <div class="cake-piece">🍰</div>
+        <div class="cake-piece">🍰</div>
+        <div class="cake-piece">🍰</div>
+        <div class="cake-piece">🍰</div>
+        <div class="cake-piece">🍰</div>
+        <div class="cake-piece">🍰</div>
+      </div>
+      <div class="controls"><button id="restartBtn" class="btn small">Restart Surprise</button></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Audio: make sure music.mp3 is in same folder -->
+<audio id="bdayMusic" src="music.mp3" preload="auto"></audio>
+
+<!-- Credit -->
+<div class="credit" aria-hidden="true" style="position:fixed;left:12px;bottom:12px;z-index:9;font-family:var(--title-font);font-weight:700;font-style:italic;color:rgba(0,0,0,0.12)">Made with love 💕</div>
+
+<!-- Script section: robust and extended for smooth effects -->
+<script>
+/* ===============================================================
+   JS: Enhancement layer
+   - Robust single delegated handler
+   - Builds memory, notes (square diary), quiz pages dynamically
+   - Notes are typed only when visible and not re-typed when revisiting
+   - Floating emojis, background hearts, confetti, fireworks
+   - Audio control: celebrate plays music and moves to cake
+   - Last page displays six cake pieces
+   =============================================================== */
+
+/* ---------------------------
+   Configuration (edit if needed)
+   --------------------------- */
+const MEMORY_FILES = ['photo.jpg','photo1.jpg','memory3.jpg','memory4.jpg']; // user-added photos (update filenames)
+const NOTES = [
+`Happy Birthday to my cutest saali!
+Teri smile bilkul sunshine jaisi hoti hai — jahan tum ho, wahan khushiyaan apne-aap aa jaati hain.
+Aaj ka din tera hai, toh bas hasi, masti aur lots of love se bhara rahe.
+Hamesha aise hi chamakti reh, meri taraf se bohot saari best wishes.`,
+`Tere liye meri taraf se ek hi wish —
+Life mein hamesha khush rehna, naye chances milte rahe,
+aur tu har din apne-aap ka best version banati rahe.
+Meri pyaari saali, always keep shining!`,
+`Happy Birthday pyaari saali ji!
+Aaj ek chhota sa promise — aaj tumhe bilkul pareshaan nahi karunga…
+(par kal se fir start! 😜)
+Khush rehna, masti karti rehna, aur jiju ko thoda extra pyaar deti rehna.`,
+`Janmdin mubarak ho, cute saali!
+Aaj jitne nakhre karne hain kar lo…
+par gift fir bhi limited hi milega! 😂🎁
+Pyar unlimited milega — woh zaroor mil jayega.`,
+`Happy Birthday little saali!
+Tu jitni pyaari lagti hai, utna hi pyaara tera nature hai.
+Bas aise hi confidence aur smile ke saath life ko enjoy karti reh.
+Aaj ka din sirf tere naam.`
+];
+const QUIZ = [
+ {q:"Rakhi ki personality ko best describe kaun sa word karta hai?", o:["Cute","Calm","Thoda Drama Queen 😆","Smart + Funny mix"]},
+ {q:"Agar Rakhi ek emoji hoti, toh kaunsa hota?", o:["😁","😌","🤭","😎"]},
+ {q:"Rakhi sabse zyada kis cheez par overthink karti hai?", o:["Messages ka reply","Outfit","“Log kya sochenge?”","Sab kuch hi 😂"]},
+ {q:"Birthday ke din Rakhi ka first reaction kya hota hai?", o:["Smile + blush","Insta open","Selfie session","Cake time"]},
+ {q:"Agar Rakhi ko ek superpower mil jaaye, toh woh kya choose karegi?", o:["Ud ke kahin bhi jaana","Mind read karna","Instant shopping","Din bhar sona 😴"]},
+ {q:"Rakhi ka hidden talent kya ho sakta hai?", o:["Gossip instantly pakad lena","Har photo mein cute lagna","2-minute mood switch 😆","Kisi ko bhi hasa dena"]},
+ {q:"Agar Rakhi ko free trip mile, toh woh kaha jaana pick karegi?", o:["Hills","Beach","Cold place","Foreign trip"]},
+ {q:"Rakhi ki sabse cute habit kya hai?", o:["Bina reason smile karna","Sabka mood thik kar dena","200+ selfies store karna","Confuse hoke aur cute lagna"]},
+ {q:"Agar Rakhi ek movie character hoti, toh kaun hoti?", o:["Alia (cute + smart)","Anushka (bubbly vibe)","Shraddha (soft & sweet)","Poo — attitude but adorable 😜"]},
+ {q:"Rakhi ka “signature dialogue” kya ho sakta hai?", o:["“Mujhe neend aa rahi hai.”","“Kya pehnu yaar?”","“Meri selfie achhi nahi aayi.”","“Chalo na bahar!”"]}
+];
+const TRANSITION_IST = {year:2009, month:11, day:20, hour:6, minute:0}; // 20 Nov 2009 06:00 IST
+
+/* ---------------------------
+   Tiny DOM helpers
+   --------------------------- */
+function $(sel, ctx=document){ return ctx.querySelector(sel); }
+function $all(sel, ctx=document){ return Array.from((ctx||document).querySelectorAll(sel)); }
+function mk(tag, attrs={}, html=''){
+  const el = document.createElement(tag);
+  for(const k in attrs){
+    if(k==='class') el.className = attrs[k];
+    else if(k==='style') el.style.cssText = attrs[k];
+    else el.setAttribute(k, attrs[k]);
+  }
+  if(html) el.innerHTML = html;
+  return el;
+}
+function rnd(min,max){ return Math.random()*(max-min)+min; }
+
+/* ---------------------------
+   Create canvas for confetti/particles
+   --------------------------- */
+const fxCanvas = mk('canvas',{id:'fxCanvas', style:'position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;z-index:8;pointer-events:none;'});
+document.body.appendChild(fxCanvas);
+const fxCtx = fxCanvas.getContext('2d');
+function resizeCanvas(){ fxCanvas.width = innerWidth; fxCanvas.height = innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+/* Particles store */
+let particles = [];
+function spawnConfetti(x,y,count=60){
+  for(let i=0;i<count;i++){
+    particles.push({
+      x: x || innerWidth/2 + rnd(-200,200),
+      y: y || rnd(0, innerHeight*0.25),
+      vx: rnd(-6,6),
+      vy: rnd(-8,-2),
+      size: rnd(6,14),
+      life: 120 + Math.floor(rnd(0,80)),
+      color: `hsl(${Math.floor(rnd(0,360))}, 80%, ${48 + Math.random()*8}%)`,
+      rot: rnd(0,Math.PI*2),
+      drot: rnd(-0.12,0.12)
+    });
+  }
+}
+
+/* Particle update loop */
+function updateParticles(){
+  fxCtx.clearRect(0,0,fxCanvas.width, fxCanvas.height);
+  for(let i=particles.length-1;i>=0;i--){
+    const p = particles[i];
+    p.vy += 0.15;
+    p.x += p.vx; p.y += p.vy; p.rot += p.drot;
+    fxCtx.save();
+    fxCtx.translate(p.x, p.y);
+    fxCtx.rotate(p.rot);
+    fxCtx.fillStyle = p.color;
+    fxCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size*1.3);
+    fxCtx.restore();
+    p.life--;
+    if(p.life <= 0 || p.y > fxCanvas.height+60) particles.splice(i,1);
+  }
+  requestAnimationFrame(updateParticles);
+}
+updateParticles();
+
+/* Fireworks burst */
+function launchFireworks(){
+  const bursts = 3 + Math.floor(rnd(0,3));
+  for(let b=0;b<bursts;b++){
+    const cx = rnd(innerWidth*0.15, innerWidth*0.85);
+    const cy = rnd(innerHeight*0.12, innerHeight*0.45);
+    const hue = Math.floor(rnd(0,360));
+    for(let i=0;i<60;i++){
+      particles.push({
+        x:cx, y:cy,
+        vx: Math.cos(i/60*Math.PI*2) * rnd(1,7) * (0.6 + Math.random()*1.2),
+        vy: Math.sin(i/60*Math.PI*2) * rnd(1,7) * (0.6 + Math.random()*1.2),
+        size: rnd(3,7),
+        life: 80 + Math.floor(rnd(0,80)),
+        color: `hsl(${hue + rnd(-40,40)},90%,60%)`,
+        rot: rnd(0,Math.PI*2),
+        drot: rnd(-0.12,0.12)
+      });
+    }
+  }
+}
+
+/* Orchestrate celebration */
+function celebrateBurst(){
+  spawnConfetti(innerWidth*0.5, innerHeight*0.3, 80);
+  launchFireworks();
+  tryTinyMelody();
+}
+
+/* Tiny built-in melody */
+function tryTinyMelody(){
+  try{
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const notes = [392,523.25,659.25,523.25,392];
+    notes.forEach((f,i)=>{
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.value = 0.0001;
+      o.connect(g); g.connect(ctx.destination);
+      const start = now + i*0.22;
+      g.gain.exponentialRampToValueAtTime(0.08, start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+      o.start(start); o.stop(start + 0.22);
+    });
+  }catch(e){}
+}
+
+/* ---------------------------
+   Build background hearts & floating emojis (large count)
+   --------------------------- */
+(function buildBackground(){
+  const bgHeartsEl = document.getElementById('bgHearts');
+  const heartPool = ["💖","❤️","💘","💕","💝"];
+  for(let i=0;i<15;i++){
+    const h = mk('div', {class:'bg-heart', style:`left:${rnd(2,86)}vw; top:${rnd(4,84)}vh; font-size:${Math.round(rnd(68,160))}px; transform: rotate(${Math.round(rnd(-25,25))}deg)`}, heartPool[Math.floor(rnd(0,heartPool.length))]);
+    bgHeartsEl.appendChild(h);
+    (function(node, delay){
+      setInterval(()=> {
+        const t = Date.now()/4000 + delay;
+        node.style.transform = `scale(${(1 + Math.sin(t)*0.03).toFixed(3)}) rotate(${(Math.sin(Date.now()/14000 + delay)*6).toFixed(2)}deg)`;
+        node.style.opacity = (0.05 + 0.06*(0.5 + Math.sin(Date.now()/6000 + delay)/2)).toFixed(3);
+      }, 140);
+    })(h, i*0.2);
+  }
+
+  const floating = document.getElementById('floatingLayer');
+  const pool = ["😊","🥰","😍","💕","💖","💝","💗","🧸","🎀","✨","😚","😇","😁","😻","🎉","🎊","🌸","🍰","🍬"];
+  const count = (window.innerWidth <= 520) ? 56 : 220;
+  for(let i=0;i<count;i++){
+    const emoji = pool[Math.floor(rnd(0,pool.length))];
+    const e = mk('div', {class:'emoji', style:`left:${rnd(0,96)}vw; top:${rnd(72,120)}vh; font-size:${Math.round(rnd(12,46))}px;`}, emoji);
+    e.style.animation = `floatUp ${(rnd(16,44)).toFixed(2)}s linear ${(rnd(0,20)).toFixed(2)}s infinite`;
+    floating.appendChild(e);
+  }
+})();
+
+/* ---------------------------
+   Audio controls
+   --------------------------- */
+const audio = document.getElementById('bdayMusic');
+const musicControl = document.getElementById('musicControl');
+let isPlaying = false;
+function tryPlayAudio(){
+  if(!audio) return;
+  audio.play().then(()=>{ isPlaying = true; if(musicControl){ musicControl.style.display='inline-block'; musicControl.innerText='Pause Music ⏸'; } }).catch(()=>{ /* blocked */ });
+}
+if(musicControl){
+  musicControl.addEventListener('click', ()=>{
+    if(!audio) return;
+    if(isPlaying){ audio.pause(); isPlaying=false; musicControl.innerText='Play Music ▶'; }
+    else{ audio.play(); isPlaying=true; musicControl.innerText='Pause Music ⏸'; }
+  });
+}
+if(audio){
+  audio.addEventListener('play', ()=>{ isPlaying=true; if(musicControl){ musicControl.style.display='inline-block'; musicControl.innerText='Pause Music ⏸'; }});
+  audio.addEventListener('pause', ()=>{ isPlaying=false; if(musicControl) musicControl.innerText='Play Music ▶'; });
+}
+
+/* ---------------------------
+   Build pages: memories, notes, quiz
+   --------------------------- */
+/* Memory pages (uses MEMORY_FILES list) */
+function buildMemoryPages(){
+  if(document.getElementById('memory-1')) return;
+  MEMORY_FILES.forEach((src, idx)=>{
+    const i = idx+1;
+    const page = mk('section', {class:'page', id:`memory-${i}`, role:'region', 'aria-label':`Memory ${i}`});
+    const panel = mk('div', {class:'panel'});
+    const title = mk('div', {class:'title'}, `Memories (${i}/${MEMORY_FILES.length})`);
+    const imgWrap = mk('div', {style:'width:100%; display:flex; justify-content:center; align-items:center;'}, '');
+    const img = mk('img', {src:src, alt:`Memory ${i}`, style:'max-width:100%; max-height:62vh; object-fit:cover; border-radius:12px; box-shadow:0 18px 40px rgba(0,0,0,0.12)'});
+    img.onerror = function(){ this.style.opacity = 0.5; this.alt='(image missing)'; };
+    imgWrap.appendChild(img);
+    const controls = mk('div', {class:'controls'});
+    if(i>1) controls.appendChild(mk('button', {class:'btn small', 'data-mem-prev':i-1}, 'Prev'));
+    if(i<MEMORY_FILES.length) controls.appendChild(mk('button', {class:'btn small', 'data-mem-next':i+1}, 'Next'));
+    else controls.appendChild(mk('button', {class:'btn small', id:'toNotesFromMem'}, 'Next'));
+    panel.appendChild(title);
+    panel.appendChild(imgWrap);
+    panel.appendChild(controls);
+    page.appendChild(panel);
+    document.body.appendChild(page);
+  });
+}
+
+/* Note pages (vintage diary square, handwritten) */
+function buildNotePages(){
+  if(document.getElementById('note-1')) return;
+  NOTES.forEach((txt, idx)=>{
+    const i = idx+1;
+    const page = mk('section', {class:'page', id:`note-${i}`, role:'region', 'aria-label':`Note ${i}`});
+    const panel = mk('div', {class:'panel'});
+    const title = mk('div', {class:'title'}, `Special Note (${i}/${NOTES.length})`);
+
+    // square diary element
+    const diary = mk('div', {class:'diary-square', tabindex:0});
+    const diaryLines = mk('div', {class:'diary-lines', id:`noteText-${i}`}, '');
+    // note meta (date/time) optional
+    const meta = mk('div', {class:'diary-meta'}, `A note for you — page ${i} of ${NOTES.length}`);
+    diary.appendChild(meta);
+    diary.appendChild(diaryLines);
+
+    const controls = mk('div', {class:'controls'});
+    if(i>1) controls.appendChild(mk('button', {class:'btn small', 'data-note-prev':i-1}, 'Prev'));
+    if(i<NOTES.length) controls.appendChild(mk('button', {class:'btn small', 'data-note-next':i+1}, 'Next'));
+    else controls.appendChild(mk('button', {class:'btn small', id:'toTransitionBtn'}, 'Next'));
+
+    panel.appendChild(title);
+    panel.appendChild(diary);
+    panel.appendChild(controls);
+    page.appendChild(panel);
+    document.body.appendChild(page);
+  });
+}
+
+/* Typing helper — only type when the diary text is empty (prevents duplicate special note) */
+let typingTimer = null;
+function typeInto(el, text, speed=20){
+  clearInterval(typingTimer);
+  el.innerHTML = '';
+  let idx = 0;
+  typingTimer = setInterval(()=>{
+    if(idx >= text.length){ clearInterval(typingTimer); typingTimer=null; return; }
+    const ch = text[idx++];
+    el.innerHTML += (ch === '\n') ? '<br>' : ch;
+  }, speed);
+}
+function startTypingForVisibleNote(){
+  for(let i=1;i<=NOTES.length;i++){
+    const pg = document.getElementById('note-'+i);
+    if(pg && pg.classList.contains('active')){
+      const el = document.getElementById('noteText-'+i);
+      // only type if empty (this prevents the issue you saw when navigating forward then back)
+      if(el && el.innerHTML.trim() === '') typeInto(el, NOTES[i-1], 20);
+    }
+  }
+}
+
+/* Transition age logic */
+function updateAge(){
+  const s = TRANSITION_IST;
+  const utcMs = Date.UTC(s.year, s.month-1, s.day, s.hour - 5, s.minute - 30, 0);
+  const then = new Date(utcMs);
+  const now = new Date();
+  let years = now.getUTCFullYear() - then.getUTCFullYear();
+  let months = now.getUTCMonth() - then.getUTCMonth();
+  let days = now.getUTCDate() - then.getUTCDate();
+  let hours = now.getUTCHours() - then.getUTCHours();
+  let minutes = now.getUTCMinutes() - then.getUTCMinutes();
+  let seconds = now.getUTCSeconds() - then.getUTCSeconds();
+  if(seconds < 0){ seconds += 60; minutes -=1; }
+  if(minutes < 0){ minutes += 60; hours -=1; }
+  if(hours < 0){ hours += 24; days -=1; }
+  if(days < 0){
+    const prevMonthDays = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0)).getUTCDate();
+    days += prevMonthDays; months -=1;
+  }
+  if(months < 0){ months += 12; years -=1; }
+  const ageBox = document.getElementById('ageBox');
+  if(ageBox) ageBox.innerHTML = `<div style="font-weight:700;font-style:italic;font-family:var(--title-font)">${years} years • ${months} months • ${days} days</div>
+    <div style="margin-top:6px;font-weight:700;font-style:italic;font-family:var(--title-font)">${hours} hours • ${minutes} minutes • ${seconds} seconds</div>`;
+}
+
+/* Build quiz pages */
+function buildQuizPages(){
+  if(document.getElementById('quiz-1')) return;
+  QUIZ.forEach((item, idx)=>{
+    const i = idx+1;
+    const page = mk('section', {class:'page', id:`quiz-${i}`, role:'region', 'aria-label':`Quiz ${i}`});
+    const panel = mk('div', {class:'panel'});
+    const title = mk('div', {class:'title'}, `Quiz (${i}/${QUIZ.length})`);
+    const quizPanel = mk('div', {class:'quiz-panel'});
+    const qEl = mk('div', {class:'quiz-q'}, item.q);
+    const options = mk('div', {class:'options'});
+    item.o.forEach((opt,j)=>{
+      const optEl = mk('div', {class:'option', 'data-q':i, 'data-opt':j, tabindex:0}, opt);
+      options.appendChild(optEl);
+    });
+    quizPanel.appendChild(qEl);
+    quizPanel.appendChild(options);
+    const controls = mk('div', {class:'controls'});
+    if(i>1) controls.appendChild(mk('button', {class:'btn small', 'data-goto':`quiz-${i-1}`}, 'Prev'));
+    if(i<QUIZ.length) controls.appendChild(mk('button', {class:'btn small', 'data-goto':`quiz-${i+1}`, id:`nextBtn-${i}`, disabled:true}, 'Next'));
+    else controls.appendChild(mk('button', {class:'btn small', id:'finishQuizBtn', disabled:true}, 'Finish'));
+    panel.appendChild(title);
+    panel.appendChild(quizPanel);
+    panel.appendChild(controls);
+    page.appendChild(panel);
+    document.body.appendChild(page);
+  });
+}
+
+/* ---------------------------
+   Global delegated click handler (single source of truth)
+   --------------------------- */
+document.body.addEventListener('click', function(e){
+  const t = e.target.closest('button, .option');
+  if(!t) return;
+
+  // Memory navigation
+  if(t.dataset.memPrev){ showPage('memory-'+t.dataset.memPrev); return; }
+  if(t.dataset.memNext){ showPage('memory-'+t.dataset.memNext); return; }
+  if(t.id === 'toNotesFromMem'){ buildNotePages(); showPage('note-1'); return; }
+
+  // Notes navigation
+  if(t.dataset.notePrev){ showPage('note-'+t.dataset.notePrev); startTypingForVisibleNote(); return; }
+  if(t.dataset.noteNext){ showPage('note-'+t.dataset.noteNext); startTypingForVisibleNote(); return; }
+  if(t.id === 'toTransitionBtn'){ showPage('page-transition'); startTransitionAge(); return; }
+
+  // Quiz option clicked
+  if(t.classList && t.classList.contains('option')){
+    const qidx = t.getAttribute('data-q');
+    // mark selection
+    document.querySelectorAll(`#quiz-${qidx} .option`).forEach(o=>o.classList.remove('selected'));
+    t.classList.add('selected');
+    // pop effect
+    t.classList.add('click-effect');
+    setTimeout(()=> t.classList.remove('click-effect'), 380);
+    // enable next/finish
+    const nextBtn = document.getElementById('nextBtn-'+qidx);
+    if(nextBtn) nextBtn.disabled = false;
+    const finishBtn = document.getElementById('finishQuizBtn');
+    if(finishBtn && parseInt(qidx) === QUIZ.length) finishBtn.disabled = false;
+    // auto-advance short delay
+    setTimeout(()=> {
+      const nextIndex = parseInt(qidx) + 1;
+      if(nextIndex <= QUIZ.length) showPage('quiz-'+nextIndex);
+      else { showPage('page-final'); celebrateBurst(); setTimeout(()=> showPage('page-cakeserve'), 7000); }
+    }, 650);
+    return;
+  }
+
+  // Quiz previous/next
+  if(t.dataset.goto){ showPage(t.dataset.goto); return; }
+  if(t.id === 'finishQuizBtn'){ showPage('page-final'); setTimeout(()=> showPage('page-cakeserve'),7000); return; }
+
+  // To quiz
+  if(t.id === 'toQuizBtn'){ buildQuizPages(); showPage('quiz-1'); return; }
+
+  // Restart
+  if(t.id === 'restartBtn'){ audio.pause(); audio.currentTime = 0; isPlaying=false; if(musicControl) musicControl.style.display='none'; $('#cakeEmoji').innerText = '🎂'; if(document.getElementById('cutCakeBtn')) document.getElementById('cutCakeBtn').style.display='inline-block'; showPage('page-landing'); return; }
+});
+
+/* ---------------------------
+   Keyboard handlers
+   --------------------------- */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter'){
+    const active = document.querySelector('.page.active');
+    if(!active) return;
+    const primary = active.querySelector('button, .option');
+    if(primary) primary.click();
+  }
+  if(e.key === 'ArrowRight'){
+    const active = document.querySelector('.page.active');
+    if(!active) return;
+    const next = active.querySelector('button[data-mem-next], button[data-note-next], button[data-goto]');
+    if(next) next.click();
+  }
+  if(e.key === 'ArrowLeft'){
+    const active = document.querySelector('.page.active');
+    if(!active) return;
+    const prev = active.querySelector('button[data-mem-prev], button[data-note-prev]');
+    if(prev) prev.click();
+  }
+});
+
+/* ---------------------------
+   startTransitionAge wrapper ensures interval begins only once
+   --------------------------- */
+let _ageInterval = null;
+function startTransitionAge(){
+  updateAge();
+  if(_ageInterval) clearInterval(_ageInterval);
+  _ageInterval = setInterval(updateAge, 1000);
+}
+
+/* ---------------------------
+   showPage helper
+   --------------------------- */
+function showPage(id){
+  $all('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById(id);
+  if(el) el.classList.add('active');
+  setTimeout(()=> {
+    const active = document.querySelector('.page.active');
+    if(!active) return;
+    const btn = active.querySelector('button, [tabindex]');
+    if(btn) btn.focus();
+  }, 180);
+}
+
+/* ---------------------------
+   Initialize and wire flows (celebrate -> cake -> cut -> memory -> notes -> transition -> quiz -> final -> cake serve)
+   --------------------------- */
+(function init(){
+  // Prebuild pages
+  buildMemoryPages();
+  buildNotePages();
+  buildQuizPages();
+
+  // Setup celebrate button to play music and show cake immediately
+  const celebrateBtn = document.getElementById('celebrateBtn');
+  if(celebrateBtn){
+    celebrateBtn.addEventListener('click', ()=>{
+      tryPlayAudio();
+      // reveal cake page
+      showPage('page-cake');
+      // small celebration burst
+      setTimeout(()=> celebrateBurst(), 700);
+      // make cake emoji pop in
+      const cake = document.getElementById('cakeEmoji');
+      if(cake){ cake.style.transform = 'scale(1.06) rotate(-2deg)'; setTimeout(()=> cake.style.transform = '', 500); }
+    });
+  }
+
+  // Cut cake transitions to memories and spawns confetti
+  const cutBtn = document.getElementById('cutCakeBtn');
+  if(cutBtn){
+    cutBtn.addEventListener('click', ()=>{
+      if(cutBtn.dataset.disabled) return;
+      cutBtn.dataset.disabled = '1';
+      document.getElementById('cakeEmoji').style.transform = 'scale(.92) rotate(-6deg)';
+      setTimeout(()=> {
+        document.getElementById('cakeEmoji').innerText = '🍰  🍰';
+        document.getElementById('cakeEmoji').style.transform = 'scale(1.02) rotate(4deg)';
+        // show first memory
+        setTimeout(()=> showPage('memory-1'), 720);
+        // confetti moment
+        setTimeout(()=> celebrateBurst(), 360);
+      }, 640);
+    });
+  }
+
+  // ensure final cakes animate a little
+  setTimeout(()=> {
+    $all('#page-cakeserve .cake-piece').forEach((c, idx)=>{
+      c.style.transform = 'translateY(10px) scale(.98)';
+      setTimeout(()=> c.style.transition = 'transform 900ms var(--ease)', 80);
+      setTimeout(()=> c.style.transform = 'translateY(0) scale(1)', 180 + idx*80);
+    });
+  }, 300);
+
+  // focus landing button initially
+  setTimeout(()=> { const p = document.getElementById('celebrateBtn'); if(p) p.focus(); }, 300);
+
+  // precompute age once
+  updateAge();
+})();
+
+/* ---------------------------
+   When new note pages are added and shown, start typing if needed
+   --------------------------- */
+const mutation = new MutationObserver((mutations)=>{
+  for(const m of mutations){
+    if(m.addedNodes && m.addedNodes.length){
+      setTimeout(()=> startTypingForVisibleNote(), 160);
+    }
+  }
+});
+mutation.observe(document.body, { childList:true });
+
+/* ---------------------------
+   Extra small helpers (debounce, throttle, storage)
+   --------------------------- */
+function debounce(fn, wait=200){ let t; return function(...a){ clearTimeout(t); t=setTimeout(()=> fn.apply(this,a), wait); }; }
+function throttle(fn, wait=120){ let last=0; return function(...a){ const now = Date.now(); if(now-last>wait){ last=now; fn.apply(this,a);} }; }
+const storage = {
+  get(k, fallback=null){ try{ const v = localStorage.getItem(k); return v===null?fallback:JSON.parse(v); }catch(e){ return fallback; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  remove(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+/* End of script */
+</script>
+
+</body>
+</html>
